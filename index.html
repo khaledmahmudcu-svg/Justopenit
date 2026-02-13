@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Tilka 💕</title>
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: linear-gradient(to top, #87ceeb, #fbc2eb);
+    font-family: Arial, sans-serif;
+    height: 100vh;
+}
+h1 {
+    position: absolute;
+    top: 20px;
+    width: 100%;
+    text-align: center;
+    color: white;
+    font-size: 28px;
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    z-index: 100;
+}
+.balloon {
+    position: absolute;
+    bottom: -120px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-weight: bold;
+    text-align: center;
+    user-select: none;
+    transition: transform 0.3s, opacity 0.3s;
+}
+.message {
+    position: absolute;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+    opacity: 1;
+    transition: opacity 2s, transform 2s;
+}
+.heart-particle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: red;
+    transform: rotate(-45deg);
+    opacity: 1;
+    pointer-events: none;
+}
+.heart-particle::before,
+.heart-particle::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: red;
+    border-radius: 50%;
+}
+.heart-particle::before { top: -5px; left: 0; }
+.heart-particle::after { left: 5px; top: 0; }
+.final-text {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,0,128,0.8);
+    color: white;
+    font-size: 70px;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 2s;
+    animation: pulse 1.5s infinite alternate;
+}
+@keyframes pulse {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.1); }
+}
+#startScreen {
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    text-align: center;
+    z-index: 1000;
+    flex-direction: column;
+}
+#startScreen button {
+    margin-top: 20px;
+    padding: 15px 30px;
+    font-size: 20px;
+    border: none;
+    border-radius: 10px;
+    background: #ff4da6;
+    color: white;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<div id="startScreen">
+    <div>💖 Tap to start your Valentine Surprise 💖</div>
+    <button id="startBtn">Start</button>
+</div>
+
+<h1>For Tilka 💖</h1>
+<div class="final-text" id="finalText">Happy Valentines Day 💘</div>
+
+<audio id="bgm" loop>
+    <source src="take_a_look.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const messages = [
+    "Beibii","Don't leave me","I'm sorry","Happy Valentines Day",
+    "Next valentine we'll be together promise","Your are my home","My forever",
+    "Ahhaaaa babaaa","Buke asho","Babaa babaa babaaaaaaaaaaaa",
+    "Lokkhibabaa","Shonababaa","Ador","Ador babaa","Treatment","Lohagora","Kaptai tour"
+];
+const colors = ["#FF6B6B","#FFD93D","#6BCB77","#4D96FF","#FF4DA6","#FF8C42"];
+
+let started = false;
+
+function createBalloon() {
+    if(!started) return;
+
+    const balloon = document.createElement("div");
+    balloon.classList.add("balloon");
+
+    const size = Math.random() * 60 + 60; // bigger for easier tapping
+    balloon.style.width = size + "px";
+    balloon.style.height = size + "px";
+    balloon.style.left = Math.random() * (window.innerWidth - size) + "px";
+    balloon.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    balloon.style.fontSize = size/5 + "px";
+    balloon.innerText = "🎈";
+
+    const duration = Math.random() * 7 + 6; // floating duration
+    balloon.animate([{ transform: `translateY(0)` }, { transform: `translateY(-110vh)` }], { duration: duration*1000, iterations: 1, easing: "linear" });
+
+    balloon.addEventListener("touchstart", function(e){
+        e.stopPropagation();
+        popBalloon(balloon);
+    });
+
+    balloon.addEventListener("click", function(e){
+        e.stopPropagation();
+        popBalloon(balloon);
+    });
+
+    document.body.appendChild(balloon);
+
+    setTimeout(()=>{ if(document.body.contains(balloon)) balloon.remove(); }, duration*1000);
+}
+
+function popBalloon(balloon){
+    // Pop animation
+    balloon.style.transform = "scale(0)";
+    balloon.style.opacity = 0;
+
+    // Heart particles
+    const rect = balloon.getBoundingClientRect();
+    for(let i=0;i<12;i++){
+        const heart = document.createElement("div");
+        heart.classList.add("heart-particle");
+        heart.style.left = rect.left + rect.width/2 + "px";
+        heart.style.top = rect.top + rect.height/2 + "px";
+        document.body.appendChild(heart);
+        const x = (Math.random()-0.5)*150;
+        const y = (Math.random()-0.5)*150 - 50;
+        setTimeout(()=>{ heart.style.transform = `translate(${x}px,${y}px) rotate(45deg)`; heart.style.opacity=0; },50);
+        setTimeout(()=>heart.remove(),1000);
+    }
+
+    // Show message
+    const message = document.createElement("div");
+    message.classList.add("message");
+    message.innerText = messages[Math.floor(Math.random()*messages.length)];
+    message.style.left = rect.left + rect.width/2 + "px";
+    message.style.top = rect.top + rect.height/2 + "px";
+    document.body.appendChild(message);
+
+    // Let the message stay for 2.5s
+    setTimeout(()=>{ message.style.opacity=0; message.style.transform="translateY(-50px)"; setTimeout(()=>message.remove(),2000); },2500);
+
+    setTimeout(()=>balloon.remove(),200);
+}
+
+// Start button
+document.getElementById("startBtn").addEventListener("click",()=>{
+    started=true;
+    document.getElementById("startScreen").style.display="none";
+    document.getElementById("bgm").play();
+
+    // Launch balloons continuously
+    setInterval(createBalloon, 600);
+    for(let i=0;i<10;i++){ setTimeout(createBalloon,i*300); }
+
+    // Final text after 25 seconds
+    setTimeout(()=>{ document.getElementById("finalText").style.opacity=1; },25000);
+});
+</script>
+
+</body>
+</html>
